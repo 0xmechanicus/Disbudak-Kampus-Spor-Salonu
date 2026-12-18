@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="UTF-8"><title>Disbudak Vitrin - Hafta 11</title></head>
+<body>
+<h2>Disbudak Kampüs Spor Salonu - Vitrin</h2>
+
+<input type="text" id="arama" placeholder="Ara... örn: yoga" oninput="listele()">
+<br><br>
+<button onclick="sirala('ucuz')">Fiyat: Ucuzdan Pahalıya</button>
+<button onclick="sirala('pahali')">Fiyat: Pahalıdan Ucuza</button>
+<button onclick="sirala('isim')">İsme Göre A-Z</button>
+
+<ul id="liste"></ul>
+<p id="karsilastirma"></p>
+
+<script>
+let kurslar = [
+ {isim:"Yoga", fiyat:500},
+ {isim:"Pilates", fiyat:600},
+ {isim:"Fitness", fiyat:400},
+ {isim:"Zumba", fiyat:450},
+ {isim:"Boks", fiyat:700}
+];
+
+// Hafta 11 - Kendi sıralamamız: kabarcik_sirala
+function kabarcik_sirala(dizi){
+ let arr = [...dizi];
+ for(let i=0;i<arr.length;i++){
+  for(let j=0;j<arr.length-1-i;j++){
+   if(arr[j].fiyat > arr[j+1].fiyat){
+    let tmp = arr[j]; arr[j]=arr[j+1]; arr[j+1]=tmp;
+   }
+  }
+ }
+ return arr;
+}
+
+function listele(){
+ let q = document.getElementById("arama").value.toLowerCase();
+ let filtreli = kurslar.filter(k => k.isim.toLowerCase().includes(q));
+ let html = "";
+ filtreli.forEach(k => { html += "<li>"+k.isim+" - "+k.fiyat+" TL</li>"; });
+ if(filtreli.length==0) html = "<li>Sonuç bulunamadı</li>";
+ document.getElementById("liste").innerHTML = html;
+}
+
+function sirala(tip){
+ if(tip=="ucuz"){
+   // kabarcik ile sırala
+   kurslar = kabarcik_sirala(kurslar);
+   // usort / hazır sort ile karşılaştır
+   let hazir = [...kurslar].sort((a,b)=>a.fiyat-b.fiyat);
+   let ayni = JSON.stringify(kurslar)==JSON.stringify(hazir);
+   document.getElementById("karsilastirma").innerText =
+   "kabarcik_sirala sonucu: "+kurslar.map(k=>k.isim).join(", ")+" | Hazır sort ile aynı mı? "+(ayni?"EVET - Aynı":"HAYIR");
+ } else if(tip=="pahali"){
+   kurslar = [...kurslar].sort((a,b)=>b.fiyat-a.fiyat);
+ } else if(tip=="isim"){
+   kurslar = [...kurslar].sort((a,b)=>a.isim.localeCompare(b.isim,"tr"));
+ }
+ listele();
+}
+listele();
+</script>
+</body>
+</html>
