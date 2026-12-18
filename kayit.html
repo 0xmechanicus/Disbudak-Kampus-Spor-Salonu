@@ -20,8 +20,8 @@ button{background:#1a7a3a;color:white;border:none;padding:12px;width:100%;border
 <h2>🏋️ Disbudak Spor Salonu - Kayıt Formu</h2>
 <form id="form">
 <label>Kullanıcı Adı</label>
-<input type="text" id="kullanici" required placeholder="örn: sevval123">
-
+<input type="text" id="kullanici" required placeholder="örn: sevval123" oninput="kullanici_kontrol()">
+<p id="kullanici_mesaj"></p>
 <label>E-posta</label>
 <input type="email" id="eposta" required placeholder="ornek@gmail.com">
 
@@ -64,6 +64,20 @@ document.getElementById("form").addEventListener("submit",function(e){
   s.style.display="block";
   s.innerHTML="Hoş geldin, <b>"+kullanici+"</b>!<br>Kaydın tamamlandı: "+maskele(eposta);
 });
+  // Hafta 11 - Kullanıcı adı alınmış kontrolü
+let alinmis_isimler = ["admin", "sevval", "disbudak", "ahmet"];
+function kullanici_kontrol(){
+  let ad = document.getElementById("kullanici").value.trim().toLowerCase();
+  let mesaj = document.getElementById("kullanici_mesaj");
+  if(ad == ""){ mesaj.innerText = ""; return; }
+  if(alinmis_isimler.includes(ad)){
+    mesaj.innerText = "Bu kullanıcı adı alınmış ❌";
+    mesaj.style.color = "red";
+  } else {
+    mesaj.innerText = "Bu kullanıcı adı kullanılabilir ✅";
+    mesaj.style.color = "green";
+  }
+}
 </script>
 </body>
 </html>
