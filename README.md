@@ -23,3 +23,25 @@ Denemeler:
 2.sevval123 -> 3/5 Orta - Kabul edildi
 3.Sevval123! -> 5/5 Güçlü - Kabul edildi
 4.SEVVAL -> 1/5 Zayıf - Reddedildi
+
+## Hafta 10 - Test Sonuçları
+
+### Deneme 1
+Şifre: 123
+Sonuç: Zayıf (1/5)
+Açıklama: Çok kısa, sadece rakam
+
+### Deneme 2
+Şifre: sevval123
+Sonuç: Orta
+Açıklama: Harf + rakam var ama büyük harf ve sembol yok
+
+### Deneme 3
+Şifre: Sevval123!
+Sonuç: Güçlü (5/5)
+Açıklama: Büyük harf + küçük harf + rakam + sembol + 8'den uzun
+
+### Deneme 4
+Şifre: svl123
+Sonuç: Zayıf (2/5)
+Açıklama: Kısa, büyük harf ve sembol yok
