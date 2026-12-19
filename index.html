@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disbudak Kampüs Spor Salonu</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;color:#222}
+header{background:#17365d;color:white;padding:20px;text-align:center}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:white}
+button{background:#17365d;color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer}
+main{max-width:900px;margin:20px auto;padding:0 15px}
+section{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}
+.sonuc{padding:18px;border-radius:10px;font-size:18px;margin-top:15px;display:none}
+.yesil{background:#d9f2df}.kirmizi{background:#ffdada}.sari{background:#fff0b8}.mavi{background:#dbeafe}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.kartlar{display:flex;gap:10px;flex-wrap:wrap}.kart{flex:1;background:#eef3f8;padding:15px;border-radius:10px;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>Disbudak Kampüs Spor Salonu</h1><p>Üyelik ve Giriş Kontrol Sistemi</p></header>
+<nav>
+<button onclick="goster('giris')">Giriş Kontrol</button>
+<button onclick="goster('kayit')">Yeni Üye</button>
+<button onclick="goster('uyeler')">Üyeler</button>
+<button onclick="goster('dondurma')">Dondurma</button>
+<a href="vitrin.html"><button>Kurs Vitrini</button></a>
+</nav>
+<main>
+<section id="giris">
+<h2>Giriş Kontrol</h2>
+<label>Üye No</label>
+<input id="uyeNo" placeholder="Örn: 0001">
+<button onclick="kontrolEt()">Kontrol Et</button>
+<div id="sonuc" class="sonuc"></div>
+</section>
+
+<section id="kayit" style="display:none">
+<h2>Yeni Üye Kaydı</h2>
+<label>Ad Soyad</label><input id="ad" placeholder="Ad Soyad">
+<label>Telefon</label><input id="telefon" placeholder="05xx xxx xx xx">
+<label>Paket</label>
+<select id="paket"><option value="1">1 Ay</option><option value="3">3 Ay</option><option value="12">12 Ay</option></select>
+<button onclick="uyeEkle()">Üyeyi Kaydet</button>
+<p id="kayitSonuc"></p>
+</section>
+
+<section id="uyeler" style="display:none">
+<h2>Üyeler ve Bitiş Uyarıları</h2>
+<div class="kartlar">
+<div class="kart"><b id="toplam">0</b><br>Toplam Üye</div>
+<div class="kart"><b id="bitmekUzere">0</b><br>7 Gün İçinde Bitiyor</div>
+<div class="kart"><b id="bitmis">0</b><br>Süresi Bitmiş</div>
+</div>
+<br>
+<table><thead><tr><th>No</th><th>Üye</th><th>Bitiş</th><th>Durum</th></tr></thead><tbody id="liste"></tbody></table>
+</section>
+
+<section id="dondurma" style="display:none">
+<h2>Üyelik Dondurma</h2>
+<label>Üye</label><select id="dondurUye"></select>
+<label>Kaç gün dondurulacak?</label><input id="gun" type="number" value="15" min="1">
+<button onclick="dondur()">Dondur ve Bitişi Uzat</button>
+<p id="dondurmaSonuc"></p>
+</section>
+</main>
+
+<script>
+function tarihEkle(gun){let t=new Date();t.setDate(t.getDate()+gun);return t.toISOString().slice(0,10)}
+let varsayilan=[
+{no:"0001",ad:"Elif K.",telefon:"",bitis:tarihEkle(1),donduruldu:0},
+{no:"0002",ad:"Can T.",telefon:"",bitis:tarihEkle(-30),donduruldu:0},
+{no:"0003",ad:"Deniz A.",telefon:"",bitis:tarihEkle(60),donduruldu:15}
+];
+let uyeler=JSON.parse(localStorage.getItem("uyeler")||"null")||varsayilan;
+function kaydet(){localStorage.setItem("uyeler",JSON.stringify(uyeler))}
+function kalanGun(u){return Math.ceil((new Date(u.bitis)-new Date(new Date().toDateString()))/86400000)}
+function durum(u){
+ if(u.donduruldu>0)return["Dondurulmuş","mavi"];
+ let k=kalanGun(u);
+ if(k<0)return["Süresi bitmiş","kirmizi"];
+ if(k<=7)return[k+" gün kaldı","sari"];
+ return["Geçerli, "+k+" gün kaldı","yesil"];
+}
+function goster(id){
+ ["giris","kayit","uyeler","dondurma"].forEach(x=>document.getElementById(x).style.display=x==id?"block":"none");
+ listele();
+}
+function kontrolEt(){
+ let no=document.getElementById("uyeNo").value.trim().padStart(4,"0");
+ let u=uyeler.find(x=>x.no==no);
+ let s=document.getElementById("sonuc");s.style.display="block";
+ if(!u){s.className="sonuc kirmizi";s.innerHTML="Üye bulunamadı";return}
+ let d=durum(u);s.className="sonuc "+d[1];
+ s.innerHTML="<b>"+u.ad+"</b><br>Durum: "+d[0]+"<br>Bitiş: "+new Date(u.bitis).toLocaleDateString("tr-TR");
+}
+function uyeEkle(){
+ let ad=document.getElementById("ad").value.trim();
+ if(!ad){alert("Ad Soyad yazmalısın");return}
+ let bitis=new Date();bitis.setMonth(bitis.getMonth()+Number(document.getElementById("paket").value));
+ let no=String(Math.max(0,...uyeler.map(u=>Number(u.no)))+1).padStart(4,"0");
+ uyeler.push({no:no,ad:ad,telefon:document.getElementById("telefon").value,bitis:bitis.toISOString().slice(0,10),donduruldu:0});
+ kaydet();listele();
+ document.getElementById("kayitSonuc").innerText="Kaydedildi. Üye No: "+no+" Bitiş: "+bitis.toLocaleDateString("tr-TR");
+}
+function kabarcikSirala(dizi){
+ let a=[...dizi];
+ for(let i=0;i<a.length;i++)for(let j=0;j<a.length-i-1;j++)
+ if(new Date(a[j].bitis)>new Date(a[j+1].bitis)){let t=a[j];a[j]=a[j+1];a[j+1]=t}
+ return a;
+}
+function listele(){
+ let sirali=kabarcikSirala(uyeler);
+ document.getElementById("liste").innerHTML=sirali.map(u=>{
+  let d=durum(u);
+  return "<tr><td>"+u.no+"</td><td>"+u.ad+"</td><td>"+new Date(u.bitis).toLocaleDateString("tr-TR")+"</td><td>"+d[0]+"</td></tr>";
+ }).join("");
+ document.getElementById("toplam").innerText=uyeler.length;
+ document.getElementById("bitmekUzere").innerText=uyeler.filter(u=>kalanGun(u)>=0&&kalanGun(u)<=7).length;
+ document.getElementById("bitmis").innerText=uyeler.filter(u=>kalanGun(u)<0).length;
+ document.getElementById("dondurUye").innerHTML=uyeler.map(u=>'<option value="'+u.no+'">'+u.no+" - "+u.ad+"</option>").join("");
+}
+function dondur(){
+ let u=uyeler.find(x=>x.no==document.getElementById("dondurUye").value);
+ let gun=Number(document.getElementById("gun").value);
+ let eski=new Date(u.bitis).toLocaleDateString("tr-TR");
+ let yeni=new Date(u.bitis);yeni.setDate(yeni.getDate()+gun);
+ u.bitis=yeni.toISOString().slice(0,10);u.donduruldu+=gun;
+ kaydet();listele();
+ document.getElementById("dondurmaSonuc").innerText=u.ad+" "+gun+" gün donduruldu. Eski bitiş: "+eski+" Yeni bitiş: "+yeni.toLocaleDateString("tr-TR");
+}
+kaydet();listele();
+</script>
+</body>
+</html>
